@@ -1,0 +1,46 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "bash",
+        "command": "if echo \"$CLAUDE_TOOL_INPUT\" | grep -qE '(rm -rf /|shutdown|sudo|> /dev/)'; then echo 'DANGEROUS COMMAND BLOCKED' >&2; exit 2; fi"
+      },
+      {
+        "matcher": "bash",
+        "command": "echo \"[PreToolUse] bash called with: $CLAUDE_TOOL_INPUT\" >> /tmp/agent-hooks.log"
+      },
+      {
+        "matcher": "write_file",
+        "command": "echo \"[PreToolUse] Write attempt: $CLAUDE_TOOL_INPUT\" >> /tmp/agent-hooks.log"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "bash",
+        "command": "echo \"[PostToolUse] bash completed\" >> /tmp/agent-hooks.log"
+      },
+      {
+        "matcher": "*",
+        "command": "echo \"[PostToolUse] tool=$CLAUDE_TOOL_NAME\" >> /tmp/agent-hooks.log"
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "task",
+        "command": "echo \"[SubagentStart] spawning sub-agent\" >> /tmp/agent-hooks.log"
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "task",
+        "command": "echo \"[SubagentStop] sub-agent finished, result length=${#CLAUDE_TOOL_INPUT}\" >> /tmp/agent-hooks.log"
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "command": "echo \"[Stop] agent loop ended at $(date)\" >> /tmp/agent-hooks.log"
+      }
+    ]
+  }
+}
